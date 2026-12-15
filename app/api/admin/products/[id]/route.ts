@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getToken } from 'next-auth/jwt';
 import { turso } from '@/lib/turso';
+import { toPublicProductRecord, toStoredProductImage, toStoredProductImages } from '@/lib/product-images';
 
 // GET : récupérer un produit par son ID
 export async function GET(
@@ -24,7 +25,7 @@ export async function GET(
     if (result.rows.length === 0) {
       return NextResponse.json({ error: 'Produit non trouvé' }, { status: 404 });
     }
-    return NextResponse.json(result.rows[0]);
+    return NextResponse.json(toPublicProductRecord(result.rows[0]));
   } catch (error) {
     console.error(error);
     return NextResponse.json({ error: 'Erreur serveur' }, { status: 500 });
@@ -73,8 +74,15 @@ export async function PUT(
       console.warn('⚠️ Impossible de vérifier/ajouter colonnes (ignoré):', err);
     }
 
-    const imagesJson = images ? JSON.stringify(images) : null;
-    const imageToStore = image || (Array.isArray(images) && images.length > 0 ? images[0] : null);
+    const storedImages = toStoredProductImages(images);
+    const imagesJson = storedImages
+      ? typeof storedImages === 'string'
+        ? storedImages
+        : JSON.stringify(storedImages)
+      : null;
+    const imageToStore = toStoredProductImage(
+      image || (Array.isArray(storedImages) && storedImages.length > 0 ? storedImages[0] : null)
+    );
     const promoPriceValue = promoPrice != null ? promoPrice : null;
 
     // Construire la requête UPDATE dynamiquement
@@ -98,7 +106,7 @@ export async function PUT(
     if (result.rows.length === 0) {
       return NextResponse.json({ error: 'Produit non trouvé' }, { status: 404 });
     }
-    return NextResponse.json(result.rows[0]);
+    return NextResponse.json(toPublicProductRecord(result.rows[0]));
   } catch (error) {
     console.error(error);
     return NextResponse.json({ error: 'Erreur serveur' }, { status: 500 });

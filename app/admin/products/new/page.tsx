@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { uploadProductImage } from '@/lib/product-image-upload';
 
 export default function NewProductPage() {
   const router = useRouter();
@@ -144,16 +145,8 @@ export default function NewProductPage() {
       let imagePath = '';
       const uploadedPaths: string[] = [];
       if (imageFiles.length > 0) {
-        const uploadPromises = imageFiles.map(async (file) => {
-          const uploadForm = new FormData();
-          uploadForm.append('image', file);
-          const uploadRes = await fetch('/api/upload', { method: 'POST', body: uploadForm });
-          const uploadData = await uploadRes.json();
-          if (!uploadRes.ok) {
-            throw new Error(uploadData.error || 'Erreur lors de l’upload de l’image');
-          }
-          return uploadData.path;
-        });
+        const ownerId = globalThis.crypto.randomUUID();
+        const uploadPromises = imageFiles.map((file) => uploadProductImage(file, ownerId));
         const paths = await Promise.all(uploadPromises);
         uploadedPaths.push(...paths);
         imagePath = uploadedPaths[0] || '';

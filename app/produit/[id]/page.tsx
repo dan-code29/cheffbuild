@@ -6,6 +6,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { turso } from '@/lib/turso';
 import { formatPrice } from '@/lib/format';
+import { toPublicProductRecord } from '@/lib/product-images';
 import AddToCartButton from '@/components/AddToCartButton';
 import ProductWishlistButton from '@/components/ProductWishlistButton'; // ✅ NOUVEAU
 import {
@@ -44,7 +45,7 @@ async function getProduct(id: number) {
       sql: 'SELECT * FROM products WHERE id = ?',
       args: [id],
     });
-    return result.rows[0] || null;
+    return result.rows[0] ? toPublicProductRecord(result.rows[0]) : null;
   } catch (error) {
     console.error('Erreur getProduct:', error);
     return null;
@@ -75,7 +76,7 @@ async function getComplementaryProducts(category: string, excludeId: number) {
       args: [...targetCats, excludeId],
     });
 
-    return result.rows;
+    return result.rows.map((row) => toPublicProductRecord(row));
   } catch (error) {
     console.error('Erreur getComplementaryProducts:', error);
     return [];

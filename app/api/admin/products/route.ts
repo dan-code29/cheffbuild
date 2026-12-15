@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getToken } from 'next-auth/jwt';
 import { turso } from '@/lib/turso';
+import { toPublicProductRecord, toStoredProductImage, toStoredProductImages } from '@/lib/product-images';
 
 // GET : récupérer tous les produits (admin)
 export async function GET(request: NextRequest) {
@@ -10,7 +11,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Non autorisé' }, { status: 401 });
     }
     const result = await turso.execute('SELECT * FROM products ORDER BY id DESC');
-    return NextResponse.json(result.rows);
+    return NextResponse.json(result.rows.map((row) => toPublicProductRecord(row)));
   } catch (error) {
     console.error('GET /api/admin/products error:', error);
     return NextResponse.json({ error: 'Erreur serveur' }, { status: 500 });
@@ -52,8 +53,15 @@ export async function POST(request: NextRequest) {
 
     const dateAdded = new Date().toISOString().slice(0, 10);
 
-    const imagesJson = images ? JSON.stringify(images) : null;
-    const imageToStore = image || (Array.isArray(images) && images.length > 0 ? images[0] : null);
+    const storedImages = toStoredProductImages(images);
+    const imagesJson = storedImages
+      ? typeof storedImages === 'string'
+        ? storedImages
+        : JSON.stringify(storedImages)
+      : null;
+    const imageToStore = toStoredProductImage(
+      image || (Array.isArray(storedImages) && storedImages.length > 0 ? storedImages[0] : null)
+    );
     const promoPriceValue = promoPrice != null ? promoPrice : null;
 
     // Construire la requête dynamiquement pour rester compatible
@@ -75,7 +83,7 @@ export async function POST(request: NextRequest) {
     const sql = `INSERT INTO products (${cols.join(', ')}) VALUES (${placeholders.join(', ')}) RETURNING *`;
     const result = await turso.execute({ sql, args });
 
-    return NextResponse.json(result.rows[0], { status: 201 });
+    return NextResponse.json(toPublicProductRecord(result.rows[0]), { status: 201 });
   } catch (error) {
     console.error('POST /api/admin/products error:', error);
     return NextResponse.json({ error: 'Erreur serveur' }, { status: 500 });

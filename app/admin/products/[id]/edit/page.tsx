@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
+import { uploadProductImage } from '@/lib/product-image-upload';
 
 export default function EditProductPage() {
   const router = useRouter();
@@ -149,14 +150,8 @@ export default function EditProductPage() {
     let finalImages = currentImages.slice();
     if (imageFiles.length > 0) {
       try {
-        const uploadPromises = imageFiles.map(async (file) => {
-          const uploadForm = new FormData();
-          uploadForm.append('image', file);
-          const uploadRes = await fetch('/api/upload', { method: 'POST', body: uploadForm });
-          const uploadData = await uploadRes.json();
-          if (!uploadRes.ok) throw new Error(uploadData.error || 'Erreur upload');
-          return uploadData.path;
-        });
+        const ownerId = Array.isArray(id) ? id[0] : String(id);
+        const uploadPromises = imageFiles.map((file) => uploadProductImage(file, ownerId));
         const paths = await Promise.all(uploadPromises);
         finalImages = paths;
         imagePath = finalImages[0] || imagePath;

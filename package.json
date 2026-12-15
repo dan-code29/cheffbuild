@@ -6,9 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "migrate:r2:products": "node scripts/migrate-products-to-r2.mjs"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1190.0",
+    "@aws-sdk/s3-request-presigner": "^3.1190.0",
     "@botpress/webchat": "^4.5.2",
     "@libsql/client": "^0.17.2",
     "bcryptjs": "^3.0.3",
