@@ -146,7 +146,11 @@ export async function sendOrderConfirmationEmail(
 }
 export async function sendPasswordResetEmail(name: string, email: string, token: string) {
   try {
-    const appUrl = process.env.NEXTAUTH_URL || process.env.APP_URL || 'http://localhost:3000';
+    const appUrl =
+      process.env.APP_URL ||
+      (process.env.NODE_ENV === 'production'
+        ? 'https://techinnovsolutions.com'
+        : process.env.NEXTAUTH_URL || 'http://localhost:3000');
     const resetUrl = `${appUrl.replace(/\/$/, '')}/reset-password/${token}`;
     const html = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #333;">

@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { formatPrice } from '@/lib/format';
+import PasswordInput from '@/components/PasswordInput';
 
 type Order = {
   id: number;
@@ -143,11 +144,11 @@ export default function AdminOrdersPage() {
           }}
           className="space-y-4 bg-white rounded shadow p-6"
         >
-          <input
-            type="password"
+          <PasswordInput
             placeholder="Mot de passe admin"
             value={passwordInput}
             onChange={(e) => setPasswordInput(e.target.value)}
+            autoComplete="current-password"
             className="w-full border rounded p-3"
             required
           />

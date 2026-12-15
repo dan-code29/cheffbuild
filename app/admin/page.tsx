@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
+import PasswordInput from '@/components/PasswordInput';
 import {
   FaBox, FaShoppingCart, FaFileAlt, FaUsers, FaPlus, FaChartLine,
   FaEnvelope, FaPhone, FaClock, FaCheckCircle, FaExclamationTriangle,
@@ -143,11 +144,11 @@ export default function AdminPage() {
             <label className="block text-sm font-semibold text-gray-300 mb-2">
               Mot de passe administrateur
             </label>
-            <input
-              type="password"
+            <PasswordInput
               placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
               className="w-full bg-[#050B16] border border-white/10 text-white rounded-lg p-3 focus:outline-none focus:border-[#00C2FF] mb-4"
               required
             />

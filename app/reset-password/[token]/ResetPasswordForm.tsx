@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import PasswordInput from '@/components/PasswordInput';
 
 interface ResetPasswordFormProps {
   token: string;
@@ -35,7 +36,7 @@ export default function ResetPasswordForm({ token }: ResetPasswordFormProps) {
       const res = await fetch('/api/auth/reset-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, newPassword: password }),
+        body: JSON.stringify({ token, password }),
       });
       const data = await res.json();
 
@@ -66,20 +67,20 @@ export default function ResetPasswordForm({ token }: ResetPasswordFormProps) {
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className="block font-medium mb-1">Nouveau mot de passe</label>
-          <input
-            type="password"
+          <PasswordInput
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            autoComplete="new-password"
             required
             className="w-full border rounded p-2"
           />
         </div>
         <div>
           <label className="block font-medium mb-1">Confirmer le mot de passe</label>
-          <input
-            type="password"
+          <PasswordInput
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
+            autoComplete="new-password"
             required
             className="w-full border rounded p-2"
           />

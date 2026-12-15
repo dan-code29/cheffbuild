@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import PasswordInput from '@/components/PasswordInput';
 
 export default function RegisterPage() {
   const [name, setName] = useState('');
@@ -52,10 +53,10 @@ export default function RegisterPage() {
         </div>
         <div>
           <label className="block font-medium mb-1">Mot de passe</label>
-          <input
-            type="password"
+          <PasswordInput
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            autoComplete="new-password"
             required
             className="w-full border rounded p-2"
           />
