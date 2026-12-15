@@ -164,6 +164,8 @@ export async function sendPasswordResetEmail(name: string, email: string, token:
           <p style="text-align: center; margin: 30px 0;">
             <a href="${resetUrl}" style="background-color: #059669; color: white; padding: 12px 20px; text-decoration: none; border-radius: 5px;">Réinitialiser mon mot de passe</a>
           </p>
+          <p>Si le bouton ne s’affiche pas, copiez ce lien dans votre navigateur :</p>
+          <p><a href="${resetUrl}">${resetUrl}</a></p>
           <p>Ce lien expirera dans 1 heure.</p>
           <p>Si vous n'avez pas demandé ce changement, vous pouvez ignorer ce message.</p>
           <p style="color: #666; font-size: 14px; margin-top: 20px; border-top: 1px solid #e5e7eb; padding-top: 20px;">
@@ -178,6 +180,16 @@ export async function sendPasswordResetEmail(name: string, email: string, token:
       to: [email],
       subject: 'Réinitialisation de votre mot de passe - CHEFFBUILD',
       html,
+      text: [
+        `Bonjour ${name},`,
+        '',
+        'Nous avons reçu une demande de réinitialisation de votre mot de passe.',
+        'Ouvrez ce lien pour choisir un nouveau mot de passe :',
+        resetUrl,
+        '',
+        'Ce lien expirera dans 1 heure.',
+        "Si vous n'avez pas demandé ce changement, vous pouvez ignorer ce message.",
+      ].join('\n'),
     });
 
     if (error) {
