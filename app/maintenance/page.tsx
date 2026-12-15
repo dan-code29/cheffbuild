@@ -9,7 +9,7 @@ export default function MaintenancePage() {
   const { t } = useLanguage();
   const phone = process.env.NEXT_PUBLIC_CONTACT_PHONE || '+33712345678';
   const whatsappLink = `https://wa.me/${phone.replace(/[^0-9]/g, '')}`;
-  const telegramLink = 'https://t.me/techinnovsolutions';
+  const telegramLink = 'https://t.me/cheffbuild';
 
   // Services de maintenance existants
   const services = [

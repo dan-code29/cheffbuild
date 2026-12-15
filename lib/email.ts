@@ -1,6 +1,14 @@
 import { Resend } from 'resend';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
+const productionAppUrl = 'https://cheffbuild-smart-systems.vercel.app';
+
+function getAppUrl(): string {
+  if (process.env.NODE_ENV === 'production') {
+    return productionAppUrl;
+  }
+  return process.env.APP_URL || process.env.NEXTAUTH_URL || 'http://localhost:3000';
+}
 
 export async function sendConfirmationEmail(name: string, email: string, message: string) {
   try {
@@ -57,7 +65,7 @@ export async function sendOrderConfirmationEmail(
 ) {
   try {
     const adminEmail = process.env.ADMIN_EMAIL || 'dancheffo29@gmail.com';
-    const appUrl = process.env.APP_URL || 'https://techinnovsolutions.com';
+    const appUrl = getAppUrl();
 
     const itemsHtml = items
       .map(
@@ -146,11 +154,7 @@ export async function sendOrderConfirmationEmail(
 }
 export async function sendPasswordResetEmail(name: string, email: string, token: string) {
   try {
-    const appUrl =
-      process.env.APP_URL ||
-      (process.env.NODE_ENV === 'production'
-        ? 'https://techinnovsolutions.com'
-        : process.env.NEXTAUTH_URL || 'http://localhost:3000');
+    const appUrl = getAppUrl();
     const resetUrl = `${appUrl.replace(/\/$/, '')}/reset-password/${token}`;
     const html = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
@@ -214,7 +218,7 @@ export async function sendOrderNotificationToAdmin(
 ) {
   try {
     const adminEmail = process.env.ADMIN_EMAIL || 'dancheffo29@gmail.com';
-    const appUrl = process.env.APP_URL || 'https://techinnovsolutions.com';
+    const appUrl = getAppUrl();
 
     const html = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
