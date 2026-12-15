@@ -13,7 +13,8 @@ async function readError(response: Response, fallback: string): Promise<string> 
   if (typeof body === 'object' && body !== null && 'error' in body) {
     const error = body.error;
     if (typeof error === 'string') {
-      return error;
+      const code = 'code' in body && typeof body.code === 'string' ? body.code : null;
+      return code ? `${error} (code: ${code})` : error;
     }
   }
   return fallback;

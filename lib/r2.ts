@@ -10,6 +10,13 @@ import { createHash } from 'node:crypto';
 
 export const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
+export class R2ConfigurationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'R2ConfigurationError';
+  }
+}
+
 const imageTypes = new Map([
   ['image/jpeg', 'jpg'],
   ['image/png', 'png'],
@@ -23,13 +30,29 @@ function getR2Config() {
   const accessKeyId = process.env.R2_ACCESS_KEY_ID;
   const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
   const bucket = process.env.R2_BUCKET;
+  const publicBaseUrl = process.env.R2_PUBLIC_BASE_URL;
+  const missing = [
+    !accountId && 'R2_ACCOUNT_ID',
+    !accessKeyId && 'R2_ACCESS_KEY_ID',
+    !secretAccessKey && 'R2_SECRET_ACCESS_KEY',
+    !bucket && 'R2_BUCKET',
+    !publicBaseUrl && 'R2_PUBLIC_BASE_URL',
+  ].filter((name): name is string => Boolean(name));
 
-  if (!accountId || !accessKeyId || !secretAccessKey || !bucket) {
-    throw new Error('Configuration R2 incomplète.');
+  if (
+    missing.length > 0 ||
+    !accountId ||
+    !accessKeyId ||
+    !secretAccessKey ||
+    !bucket ||
+    !publicBaseUrl
+  ) {
+    throw new R2ConfigurationError(`Variables R2 manquantes : ${missing.join(', ')}.`);
   }
   if (!/^[a-f0-9]{32}$/i.test(accountId)) {
-    throw new Error('R2_ACCOUNT_ID invalide.');
+    throw new R2ConfigurationError('R2_ACCOUNT_ID invalide.');
   }
+  getPublicBaseUrl();
 
   return { accountId, accessKeyId, secretAccessKey, bucket };
 }
@@ -98,12 +121,14 @@ function isValidProductKey(key: string): boolean {
 function getPublicBaseUrl(): string {
   const value = process.env.R2_PUBLIC_BASE_URL;
   if (!value) {
-    throw new Error('R2_PUBLIC_BASE_URL manquante.');
+    throw new R2ConfigurationError('R2_PUBLIC_BASE_URL manquante.');
   }
 
   const url = new URL(value);
   if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) {
-    throw new Error('R2_PUBLIC_BASE_URL doit être une URL HTTPS publique sans paramètres.');
+    throw new R2ConfigurationError(
+      'R2_PUBLIC_BASE_URL doit être une URL HTTPS publique sans paramètres.'
+    );
   }
 
   return url.toString().replace(/\/+$/, '');

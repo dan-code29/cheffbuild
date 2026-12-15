@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getToken } from 'next-auth/jwt';
-import { createProductImageUpload } from '@/lib/r2';
+import { createProductImageUpload, R2ConfigurationError } from '@/lib/r2';
 
 export const runtime = 'nodejs';
 
@@ -40,9 +40,21 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(upload);
   } catch (error) {
+    if (error instanceof R2ConfigurationError) {
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
     if (error instanceof Error && /invalide|autorisés|5 Mo/.test(error.message)) {
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
-    return NextResponse.json({ error: 'Impossible de préparer le téléversement R2.' }, { status: 500 });
+
+    const code =
+      error instanceof Error && /^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(error.name)
+        ? error.name
+        : 'R2_SIGNING_FAILED';
+    console.error('Échec de préparation de l’upload R2', { code });
+    return NextResponse.json(
+      { error: 'Impossible de préparer le téléversement R2.', code },
+      { status: 500 }
+    );
   }
 }
